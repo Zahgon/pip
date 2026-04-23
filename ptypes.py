@@ -45,7 +45,7 @@ class Scalar(PipIterable):
         return Scalar(self._value)
 
     def isEmpty(self):
-        return self._value == ""
+        pass
 
     def isFinite(self):
         return True
@@ -89,13 +89,7 @@ class Scalar(PipIterable):
 
     def toNumber(self):
         """Convert to a Python float or int for math purposes."""
-        if m := pyFloatRgx.match(self._value.lstrip()):
-            return float(m.group())
-        elif m := intRgx.match(self._value.lstrip()):
-            return int(m.group())
-        else:
-            # If it doesn't match a float or an int, its numeric value is 0
-            return 0
+        pass
 
     def __contains__(self, item):
         if isinstance(item, (str, Scalar)):
@@ -154,21 +148,10 @@ class Scalar(PipIterable):
             yield Scalar(char)
 
     def count(self, substring):
-        if isinstance(substring, Scalar):
-            return self._value.count(substring._value)
-        else:
-            return nil
+        pass
 
     def index(self, searchItem, startIndex=0):
-        if not isinstance(searchItem, Scalar):
-            raise TypeError("Scalar.index requires Scalar argument, "
-                            f"not {type(searchItem)}")
-        else:
-            try:
-                return self._value.index(searchItem._value, startIndex)
-            except ValueError:
-                raise ValueError(f"{searchItem} is not in Scalar at index "
-                                 f">= {startIndex}")
+        pass
 
 
 class Pattern(PipType):
@@ -187,37 +170,14 @@ class Pattern(PipType):
         self._separator = None
 
     def asRegex(self):
-        if not self._compiled:
-            # Add an extra <all> capture group around the whole thing
-            pyRegex = f"(?P<all>{self._raw})"
-            # Increment the numbers of all back-references
-            pyRegex = re.sub(r"(?<!\\)((?:\\{2})*)\\([1-9]\d?)",
-                             lambda m: (m.group(1)
-                                        + "\\"
-                                        + str(int(m.group(2))+1)),
-                             pyRegex)
-            self._compiled = re.compile(pyRegex, self._flags)
-        return self._compiled
+        pass
 
     def asSeparator(self):
-        if not self._separator:
-            self._separator = re.compile(self._raw, self._flags)
-        return self._separator
+        pass
 
     def asReplacement(self):
         # Increment all back-references
-        pyReplace = re.sub(r"(?<!\\)((?:\\{2})*)\\([1-9]\d?)",
-                           lambda m: (m.group(1)
-                                      + "\\"
-                                      + str(int(m.group(2))+1)),
-                           self._raw)
-        # Turn unescaped ampersands into back-references to the whole match
-        pyReplace = re.sub(r"(?<!\\)((?:\\{2})*)&",
-                           lambda m: m.group(1) + r"\g<all>",
-                           pyReplace)
-        # Turn escaped ampersands into literal ampersands
-        pyReplace = pyReplace.replace("\\&", "&")
-        return pyReplace
+        pass
 
     def copy(self):
         copy = Pattern(self)
@@ -226,37 +186,28 @@ class Pattern(PipType):
         return copy
 
     def wrap(self):
-        if len(self._raw) > 1:
-            return Pattern(f"(?:{self._raw})", self._flags)
-        else:
-            # A length-1 regex doesn't need to be wrapped
-            return self
+        pass
 
     def group(self):
         return Pattern(f"({self._raw})", self._flags)
 
     def kleeneStar(self):
-        return Pattern(f"{self._raw}*", self._flags)
+        pass
 
     def plus(self):
-        return Pattern(f"{self._raw}+", self._flags)
+        pass
 
     def repeat(self, count):
-        if isinstance(count, int):
-            return Pattern(f"{self._raw}{{{count}}}", self._flags)
-        else:
-            raise TypeError(f"Cannot repeat Pattern by {type(count)}")
+        pass
 
     def concat(self, other):
-        return Pattern(f"{self._raw}{other._raw}",
-                       self._flags | other._flags)
+        pass
 
     def alternate(self, other):
-        return Pattern(f"{self._raw}|{other._raw}",
-                       self._flags | other._flags)
+        pass
 
     def isEmpty(self):
-        return self._raw == ""
+        pass
 
     def isFinite(self):
         return True
@@ -291,7 +242,7 @@ class Pattern(PipType):
         return len(self._raw)
 
     def toNumber(self):
-        return 0
+        pass
     
     def __iter__(self):
         for char in self._raw:
@@ -337,7 +288,7 @@ class List(PipIterable):
         return List(item.copy() for item in self._value)
 
     def isEmpty(self):
-        return self._value == []
+        pass
 
     def isFinite(self):
         return True
@@ -368,10 +319,7 @@ class List(PipIterable):
                              for i in self._value)
 
     def joined(self, separator):
-        return separator.join(i.joined(separator)
-                              if isinstance(i, List)
-                              else str(i)
-                              for i in self._value)
+        pass
 
     def __repr__(self):
         return "[" + ";".join(repr(i) for i in self._value) + "]"
@@ -389,7 +337,7 @@ class List(PipIterable):
 
     def toNumber(self):
         # Returns a Python list containing Python number types
-        return [item.toNumber() for item in self]
+        pass
 
     def __contains__(self, item):
         return item in self._value
@@ -441,7 +389,7 @@ class List(PipIterable):
         return iter(self._value)
 
     def count(self, item):
-        return self._value.count(item)
+        pass
 
     def append(self, item):
         if isinstance(item, PipType):
@@ -470,11 +418,7 @@ class List(PipIterable):
             self._value.extend(values)
 
     def index(self, searchItem, startIndex=0):
-        try:
-            return self._value.index(searchItem, startIndex)
-        except ValueError:
-            raise ValueError(f"{searchItem} is not in List at index "
-                             f">= {startIndex}")
+        pass
 
 
 class Range(PipIterable):
@@ -511,14 +455,13 @@ class Range(PipIterable):
                      self._upper if self._upper is not None else nil)
 
     def getLower(self):
-        return self._lower
+        pass
 
     def getUpper(self):
         return self._upper
 
     def isEmpty(self):
-        lower = self._lower or 0
-        return self.isFinite() and self._upper <= lower
+        pass
 
     def isFinite(self):
         return self._upper is not None
@@ -556,12 +499,7 @@ class Range(PipIterable):
 
     def toNumber(self):
         # Returns a Python list containing Python numbers (probably ints)
-        if self.isFinite():
-            return [item.toNumber() for item in self]
-        else:
-            # TBD: possibly return a generator instead? Check contexts where
-            # this is used
-            return []
+        pass
 
     def __contains__(self, item):
         # TBD: Should this return true only for ints, or for any number
@@ -576,16 +514,10 @@ class Range(PipIterable):
             return False
 
     def toSlice(self):
-        return slice(self._lower, self._upper)
+        pass
 
     def toRange(self):
-        if self.isFinite():
-            # Treat lower value of None as 0
-            lower = self._lower or 0
-            return range(lower, self._upper)
-        else:
-            # Can't return an infinite range
-            raise ValueError("Cannot convert infinite Range to Python range")
+        pass
 
     def __iter__(self):
         isInfinite = not self.isFinite()
@@ -658,23 +590,10 @@ class Range(PipIterable):
     
     def count(self, number):
         # 1 if number is in the Range, 0 otherwise
-        return int(number in self)
+        pass
 
     def index(self, searchItem, startIndex=0):
-        if not isinstance(searchItem, Scalar):
-            raise TypeError("Range.index requires Scalar argument, "
-                            f"not {type(searchItem)}")
-        elif searchItem in self[startIndex:]:
-            # __contains__ returns true for floats, but index shouldn't
-            if int(searchItem) == searchItem.toNumber():
-                index = int(searchItem) - (self._lower or 0)
-                return index
-            else:
-                raise ValueError("Range.index requires integer argument, "
-                                 f"not {searchItem}")
-        else:
-            raise ValueError(f"{searchItem} is not in Range at index "
-                             f">= {startIndex}")
+        pass
 
 
 class Block(PipType):
@@ -700,7 +619,7 @@ class Block(PipType):
         return not self._statements
 
     def isEmpty(self):
-        return not self._statements and self._returnExpr is nil
+        pass
 
     def isFinite(self):
         return True
@@ -723,7 +642,7 @@ class Block(PipType):
     __hash__ = PipType.__hash__
 
     def toNumber(self):
-        return 0
+        pass
 
 
 class Nil(PipType):
@@ -743,7 +662,7 @@ class Nil(PipType):
         return self
 
     def isEmpty(self):
-        return True
+        pass
 
     def isFinite(self):
         return True
@@ -766,7 +685,7 @@ class Nil(PipType):
     __hash__ = PipType.__hash__
 
     def toNumber(self):
-        return 0
+        pass
     
     def __getitem__(self, index):
         return self

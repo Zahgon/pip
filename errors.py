@@ -35,4 +35,4 @@ class ErrorReporter:
 
 def rewritePtypes(message):
     """Convert references to Pip types in a message to just their names."""
-    return re.sub(r"<class 'ptypes\.(\w+)'>", r"\1", str(message))
+    pass

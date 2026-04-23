@@ -55,17 +55,7 @@ def main():
 
 def run(code=None, argv=None):
     """Run specific code (or interactive with no args) and catch errors."""
-    try:
-        if code is None and argv is None:
-            pip(interactive=True)
-        else:
-            if argv is None:
-                # If code is given and args are not, run with empty arglist
-                argv = []
-            pip(code, argv, interactive=False)
-    except FatalError:
-        # The pip() function already gave the appropriate error output
-        pass
+    pass
 
 
 def pip(code=None, argv=None, interactive=True):

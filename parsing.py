@@ -351,75 +351,9 @@ def parseOperand(tokenList):
 
 def unparse(tree, statementSep=""):
     "Convert parse tree back to string of code."
-    code = ""
-    for statement in tree:
-        if isinstance(statement, list):
-            # A parse tree
-            if isinstance(statement[0], operators.Operator):
-                code += unparseExpr(statement, statementSep)
-            elif isinstance(statement[0], operators.Command):
-                code += str(statement[0])
-                for i, argtype in enumerate(statement[0].argtypes):
-                    arg = statement[1+i]
-                    if argtype == "ELSE":
-                        code += " EL"
-                        argtype = "CODE"
-                    if argtype == "LOOPVAR" or argtype == "EXPR":
-                        code += " " + unparseExpr(arg, statementSep)
-                    elif argtype == "CODE":
-                        code += " {" + unparse(arg, statementSep) + "}"
-        else:
-            # Not a parse tree, probably a literal or name
-            code += unparseExpr(statement, statementSep)
-        code += "; "
-        code += statementSep
-    return code.strip("; " + statementSep)
+    pass
 
 def unparseExpr(tree, statementSep):
     "Convert parse tree of expression back to string of code."
-    #!print("Unparsing expr", tree)
-    if isinstance(tree, list):
-        op = tree[0]
-        if op == "PAREN":
-            code = "(" + unparseExpr(tree[1], statementSep) + ")"
-        elif op == "BLOCK":
-            code = "{" + unparse(tree[1], statementSep) + "}"
-        elif op == "SEND":
-            exprs = (unparseExpr(item, statementSep) for item in tree[1:])
-            code = "(" + "; ".join(exprs) + ")"
-        elif op == "LIST":
-            exprs = (unparseExpr(item, statementSep) for item in tree[1:])
-            code = "[" + "; ".join(exprs) + "]"
-        else:
-            operands = []
-            for item in tree[1:]:
-                if isinstance(item, operators.Operator):
-                    operands.append(str(item))
-                else:
-                    operand = unparseExpr(item, statementSep)
-                    if (isinstance(item, list)
-                            and item[0] not in ["PAREN", "BLOCK",
-                                                "SEND", "LIST"]):
-                        operand = "(" + operand + ")"
-                    operands.append(operand)
-            if op == "CHAIN":
-                code = " ".join(operands)
-            elif len(operands) == 1:
-                code = f"{op} {operands[0]}"
-            elif len(operands) == 2:
-                code = f"{operands[0]} {op} {operands[1]}"
-            elif len(operands) == 3:
-                code = f"{operands[0]} {op} {operands[1]}; {operands[2]}"
-            else:
-                # This should never happen, but for debugging purposes:
-                err.warn("Unexpected number of operands in parse tree:",
-                         tree)
-                code = f"({op} " + "; ".join(operands) + ")"
-    elif isinstance(tree, tokens.Token):
-        code = str(tree)
-    else:
-        # Assume that this is a Pip type, which can get into a parse
-        # tree via lambda-building operators
-        code = repr(tree)
-    return code
+    pass
 
